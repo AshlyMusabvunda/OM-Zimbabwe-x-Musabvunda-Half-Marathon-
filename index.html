@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Half Marathon Tracker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#5D5CDE',
+                    }
+                }
+            },
+            darkMode: 'class'
+        }
+    </script>
+    <style>
+        .runner-pulse {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+    </style>
+</head>
+<body class="bg-white dark:bg-gray-900 text-gray-900 dark:text-white min-h-screen">
+    <div class="container mx-auto px-4 py-6 max-w-4xl">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-primary mb-2">🏃‍♂️ Half Marathon Tracker</h1>
+            <p class="text-gray-600 dark:text-gray-400">Track runners, positions, and finish times</p>
+        </div>
+
+        <!-- Navigation -->
+        <div class="flex flex-wrap justify-center gap-2 mb-6">
+            <button id="registerTab" class="px-4 py-2 bg-primary text-white rounded-lg font-medium">Register</button>
+            <button id="raceTab" class="px-4 py-2 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg font-medium">Race Dashboard</button>
+            <button id="adminTab" class="px-4 py-2 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg font-medium">Admin</button>
+        </div>
+
+        <!-- Registration Section -->
+        <div id="registrationSection" class="bg-gray-50 dark:bg-gray-800 rounded-xl p-6 shadow-lg">
+            <h2 class="text-2xl font-bold mb-6 text-center">Runner Registration</h2>
+            <form id="registrationForm" class="space-y-4">
+                <div class="grid md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-2">First Name</label>
+                        <input type="text" id="firstName" required class="w-full px-4 py-3 text-base border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 focus:ring-2 focus:ring-primary focus:border-transparent">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Last Name</label>
+                        <input type="text" id="lastName" required class="w-full px-4 py-3 text-base border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 focus:ring-2 focus:ring-primary focus:border-transparent">
+                    </div>
+                </div>
+                <div class="grid md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Age</label>
+                        <input type="number" id="age" required min="16" max="99" class="w-full px-4 py-3 text-base border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 focus:ring-2 focus:ring-primary focus:border-transparent">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Bib Number</label>
+                        <input type="number" id="bibNumber" required class="w-full px-4 py-3 text-base border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 focus:ring-2 focus:ring-primary focus:border-transparent">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-2">Email</label>
+                    <input type="email" id="email" required class="w-full px-4 py-3 text-base border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 focus:ring-2 focus:ring-primary focus:border-transparent">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-2">Emergency Contact</label>
+                    <input type="tel" id="emergencyContact" required class="w-full px-4 py-3 text-base border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 focus:ring-2 focus:ring-primary focus:border-transparent">
+                </div>
+                <button type="submit" class="w-full bg-primary text-white py-3 rounded-lg font-semibold hover:bg-opacity-90 transition-colors">
+                    Register for Race
+                </button>
+            </form>
+            <div id="registrationStatus" class="mt-4"></div>
+        </div>
+
+        <!-- Race Dashboard Section -->
+        <div id="raceSection" class="hidden">
+            <!-- Race Status -->
+            <div class="bg-gray-50 dark:bg-gray-800 rounded-xl p-6 shadow-lg mb-6">
+                <div class="text-center">
+                    <h2 class="text-2xl font-bold mb-4">Race Status</h2>
+                    <div id="raceTimer" class="text-4xl font-mono font-bold text-primary mb-4">00:00:00</div>
+                    <div id="raceStatus" class="text-lg font-medium text-gray-600 dark:text-gray-400">Race not started</div>
+                </div>
+            </div>
+
+            <!-- Live Leaderboard -->
+            <div class="bg-gray-50 dark:bg-gray-800 rounded-xl p-6 shadow-lg">
+                <h2 class="text-2xl font-bold mb-6 text-center">Live Leaderboard</h2>
+                <div id="leaderboard" class="space-y-3">
+                    <div class="text-center text-gray-500 dark:text-gray-400 py-8">No runners registered yet</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Admin Section -->
+        <div id="adminSection" class="hidden">
+            <div class="bg-gray-50 dark:bg-gray-800 rounded-xl p-6 shadow-lg">
+                <h2 class="text-2xl font-bold mb-6 text-center">Race Administration</h2>
+                
+                <!-- Race Controls -->
+                <div class="mb-6">
+                    <h3 class="text-lg font-semibold mb-4">Race Controls</h3>
+                    <div class="flex flex-wrap gap-3">
+                        <button id="startRace" class="px-6 py-3 bg-green-500 text-white rounded-lg font-medium hover:bg-green-600 transition-colors">
+                            Start Race
+                        </button>
+                        <button id="pauseRace" class="px-6 py-3 bg-yellow-500 text-white rounded-lg font-medium hover:bg-yellow-600 transition-colors">
+                            Pause Race
+                        </button>
+                        <button id="stopRace" class="px-6 py-3 bg-red-500 text-white rounded-lg font-medium hover:bg-red-600 transition-colors">
+                            Stop Race
+                        </button>
+                        <button id="resetRace" class="px-6 py-3 bg-gray-500 text-white rounded-lg font-medium hover:bg-gray-600 transition-colors">
+                            Reset Race
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Registered Runners -->
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">Registered Runners (<span id="runnerCount">0</span>)</h3>
+                    <div id="runnersList" class="space-y-2 max-h-64 overflow-y-auto">
+                        <div class="text-gray-500 dark:text-gray-400">No runners registered</div>
+                    </div>
+                </div>
+
+                <!-- Simulation Controls -->
+                <div class="mt-6 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+                    <h4 class="font-semibold text-blue-800 dark:text-blue-200 mb-2">Simulation Controls</h4>
+                    <p class="text-sm text-blue-600 dark:text-blue-300 mb-3">Simulate runner progress for demo purposes</p>
+                    <button id="simulateProgress" class="px-4 py-2 bg-blue-500 text-white rounded-lg text-sm hover:bg-blue-600 transition-colors">
+                        Simulate Runner Progress
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dark mode setup
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+
+        // Application state
+        const state = {
+            runners: [],
+            raceStarted: false,
+            racePaused: false,
+            raceStartTime: null,
+            currentTime: 0,
+            raceDistance: 21.1 // Half marathon distance in km
+        };
+
+        // DOM elements
+        const tabs = {
+            register: document.getElementById('registerTab'),
+            race: document.getElementById('raceTab'),
+            admin: document.getElementById('adminTab')
+        };
+
+        const sections = {
+            registration: document.getElementById('registrationSection'),
+            race: document.getElementById('raceSection'),
+            admin: document.getElementById('adminSection')
+        };
+
+        // Tab switching
+        function switchTab(activeTab) {
+            // Reset tab styles
+            Object.values(tabs).forEach(tab => {
+                tab.className = 'px-4 py-2 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg font-medium';
+            });
+            
+            // Hide all sections
+            Object.values(sections).forEach(section => {
+                section.classList.add('hidden');
+            });
+
+            // Activate selected tab
+            tabs[activeTab].className = 'px-4 py-2 bg-primary text-white rounded-lg font-medium';
+            sections[activeTab].classList.remove('hidden');
+        }
+
+        // Event listeners for tabs
+        tabs.register.addEventListener('click', () => switchTab('registration'));
+        tabs.race.addEventListener('click', () => switchTab('race'));
+        tabs.admin.addEventListener('click', () => switchTab('admin'));
+
+        // Registration form
+        document.getElementById('registrationForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const firstName = document.getElementById('firstName').value;
+            const lastName = document.getElementById('lastName').value;
+            const age = parseInt(document.getElementById('age').value);
+            const bibNumber = parseInt(document.getElementById('bibNumber').value);
+            const email = document.getElementById('email').value;
+            const emergencyContact = document.getElementById('emergencyContact').value;
+
+            // Check if bib number already exists
+            if (state.runners.find(runner => runner.bibNumber === bibNumber)) {
+                showStatus('Error: Bib number already registered!', 'error');
+                return;
+            }
+
+            // Create new runner
+            const runner = {
+                id: Date.now(),
+                firstName,
+                lastName,
+                age,
+                bibNumber,
+                email,
+                emergencyContact,
+                position: 0, // km completed
+                startTime: null,
+                finishTime: null,
+                status: 'registered', // registered, running, finished, dnf
+                rank: null
+            };
+
+            state.runners.push(runner);
+            this.reset();
+            showStatus(`${firstName} ${lastName} registered successfully! Bib #${bibNumber}`, 'success');
+            updateRunnersList();
+            updateLeaderboard();
+        });
+
+        function showStatus(message, type) {
+            const statusEl = document.getElementById('registrationStatus');
+            statusEl.className = `mt-4 p-3 rounded-lg ${type === 'success' ? 'bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200' : 'bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200'}`;
+            statusEl.textContent = message;
+            setTimeout(() => statusEl.textContent = '', 5000);
+        }
+
+        // Race timer
+        let timerInterval;
+
+        function updateTimer() {
+            if (!state.raceStarted || state.racePaused) return;
+            
+            state.currentTime = Date.now() - state.raceStartTime;
+            const hours = Math.floor(state.currentTime / 3600000);
+            const minutes = Math.floor((state.currentTime % 3600000) / 60000);
+            const seconds = Math.floor((state.currentTime % 60000) / 1000);
+            
+            document.getElementById('raceTimer').textContent = 
+                `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        // Race controls
+        document.getElementById('startRace').addEventListener('click', function() {
+            if (!state.raceStarted) {
+                state.raceStarted = true;
+                state.raceStartTime = Date.now();
+                state.runners.forEach(runner => {
+                    if (runner.status === 'registered') {
+                        runner.status = 'running';
+                        runner.startTime = Date.now();
+                    }
+                });
+                
+                timerInterval = setInterval(updateTimer, 1000);
+                document.getElementById('raceStatus').textContent = 'Race in progress';
+                updateLeaderboard();
+            }
+        });
+
+        document.getElementById('pauseRace').addEventListener('click', function() {
+            state.racePaused = !state.racePaused;
+            if (state.racePaused) {
+                clearInterval(timerInterval);
+                document.getElementById('raceStatus').textContent = 'Race paused';
+                this.textContent = 'Resume Race';
+            } else {
+                timerInterval = setInterval(updateTimer, 1000);
+                document.getElementById('raceStatus').textContent = 'Race in progress';
+                this.textContent = 'Pause Race';
+            }
+        });
+
+        document.getElementById('stopRace').addEventListener('click', function() {
+            state.raceStarted = false;
+            state.racePaused = false;
+            clearInterval(timerInterval);
+            document.getElementById('raceStatus').textContent = 'Race finished';
+            document.getElementById('pauseRace').textContent = 'Pause Race';
+            
+            // Mark remaining runners as DNF
+            state.runners.forEach(runner => {
+                if (runner.status === 'running') {
+                    runner.status = 'dnf';
+                }
+            });
+            updateLeaderboard();
+        });
+
+        document.getElementById('resetRace').addEventListener('click', function() {
+            state.raceStarted = false;
+            state.racePaused = false;
+            state.raceStartTime = null;
+            state.currentTime = 0;
+            
+            clearInterval(timerInterval);
+            document.getElementById('raceTimer').textContent = '00:00:00';
+            document.getElementById('raceStatus').textContent = 'Race not started';
+            document.getElementById('pauseRace').textContent = 'Pause Race';
+            
+            // Reset all runners
+            state.runners.forEach(runner => {
+                runner.position = 0;
+                runner.startTime = null;
+                runner.finishTime = null;
+                runner.status = 'registered';
+                runner.rank = null;
+            });
+            
+            updateLeaderboard();
+        });
+
+        // Simulate runner progress
+        document.getElementById('simulateProgress').addEventListener('click', function() {
+            if (!state.raceStarted) return;
+            
+            state.runners.forEach(runner => {
+                if (runner.status === 'running' && runner.position < state.raceDistance) {
+                    // Random progress between 0.5 and 2 km
+                    const progress = Math.random() * 1.5 + 0.5;
+                    runner.position = Math.min(runner.position + progress, state.raceDistance);
+                    
+                    // Check if finished
+                    if (runner.position >= state.raceDistance) {
+                        runner.status = 'finished';
+                        runner.finishTime = Date.now();
+                        runner.position = state.raceDistance;
+                    }
+                }
+            });
+            
+            updateLeaderboard();
+        });
+
+        // Update runners list in admin
+        function updateRunnersList() {
+            const listEl = document.getElementById('runnersList');
+            const countEl = document.getElementById('runnerCount');
+            
+            countEl.textContent = state.runners.length;
+            
+            if (state.runners.length === 0) {
+                listEl.innerHTML = '<div class="text-gray-500 dark:text-gray-400">No runners registered</div>';
+                return;
+            }
+            
+            listEl.innerHTML = state.runners.map(runner => `
+                <div class="flex justify-between items-center p-3 bg-white dark:bg-gray-700 rounded-lg">
+                    <div>
+                        <span class="font-medium">#${runner.bibNumber} ${runner.firstName} ${runner.lastName}</span>
+                        <span class="text-sm text-gray-500 dark:text-gray-400 ml-2">Age ${runner.age}</span>
+                    </div>
+                    <span class="px-2 py-1 text-xs rounded-full ${getStatusColor(runner.status)}">${getStatusText(runner.status)}</span>
+                </div>
+            `).join('');
+        }
+
+        // Update leaderboard
+        function updateLeaderboard() {
+            const leaderboardEl = document.getElementById('leaderboard');
+            
+            if (state.runners.length === 0) {
+                leaderboardEl.innerHTML = '<div class="text-center text-gray-500 dark:text-gray-400 py-8">No runners registered yet</div>';
+                return;
+            }
+            
+            // Sort runners by status and position
+            const sortedRunners = [...state.runners].sort((a, b) => {
+                if (a.status === 'finished' && b.status !== 'finished') return -1;
+                if (b.status === 'finished' && a.status !== 'finished') return 1;
+                if (a.status === 'finished' && b.status === 'finished') {
+                    return a.finishTime - b.finishTime;
+                }
+                return b.position - a.position;
+            });
+            
+            // Assign ranks
+            let currentRank = 1;
+            sortedRunners.forEach((runner, index) => {
+                if (runner.status === 'finished') {
+                    runner.rank = currentRank++;
+                } else {
+                    runner.rank = null;
+                }
+            });
+            
+            leaderboardEl.innerHTML = sortedRunners.map((runner, index) => `
+                <div class="flex items-center justify-between p-4 bg-white dark:bg-gray-700 rounded-lg shadow-sm ${runner.status === 'running' ? 'runner-pulse' : ''}">
+                    <div class="flex items-center space-x-4">
+                        <div class="text-lg font-bold text-primary w-8">
+                            ${runner.rank || (index + 1)}
+                        </div>
+                        <div>
+                            <div class="font-semibold">#${runner.bibNumber} ${runner.firstName} ${runner.lastName}</div>
+                            <div class="text-sm text-gray-500 dark:text-gray-400">Age ${runner.age}</div>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div class="font-medium">${runner.position.toFixed(1)} km</div>
+                        <div class="text-sm ${getStatusColor(runner.status)}">${getStatusText(runner.status)}</div>
+                        ${runner.finishTime ? `<div class="text-xs text-gray-500">${formatTime(runner.finishTime - runner.startTime)}</div>` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function getStatusColor(status) {
+            switch (status) {
+                case 'registered': return 'text-blue-600 dark:text-blue-400';
+                case 'running': return 'text-green-600 dark:text-green-400';
+                case 'finished': return 'text-purple-600 dark:text-purple-400';
+                case 'dnf': return 'text-red-600 dark:text-red-400';
+                default: return 'text-gray-600 dark:text-gray-400';
+            }
+        }
+
+        function getStatusText(status) {
+            switch (status) {
+                case 'registered': return 'Registered';
+                case 'running': return 'Running';
+                case 'finished': return 'Finished';
+                case 'dnf': return 'DNF';
+                default: return 'Unknown';
+            }
+        }
+
+        function formatTime(ms) {
+            const hours = Math.floor(ms / 3600000);
+            const minutes = Math.floor((ms % 3600000) / 60000);
+            const seconds = Math.floor((ms % 60000) / 1000);
+            return `${hours}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        // Auto-refresh leaderboard during race
+        setInterval(() => {
+            if (state.raceStarted && !state.racePaused) {
+                updateLeaderboard();
+            }
+        }, 5000);
+
+        // Initialize
+        updateRunnersList();
+        updateLeaderboard();
+    </script>
+</body>
+</html>
